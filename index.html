@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arctic Ethics: PR Monopoly</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#030C14;color:#E8F0F8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 18% 22%,rgba(0,100,140,.13)0%,transparent 55%),radial-gradient(ellipse at 82% 78%,rgba(0,70,110,.09)0%,transparent 55%)}
+.bg::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1px 1px at 8% 12%,rgba(255,255,255,.65)0%,transparent 100%),radial-gradient(1px 1px at 22% 48%,rgba(255,255,255,.45)0%,transparent 100%),radial-gradient(1px 1px at 38% 18%,rgba(255,255,255,.55)0%,transparent 100%),radial-gradient(1px 1px at 58% 68%,rgba(255,255,255,.38)0%,transparent 100%),radial-gradient(1.5px 1.5px at 32% 72%,rgba(0,212,187,.42)0%,transparent 100%),radial-gradient(1.5px 1.5px at 65% 10%,rgba(0,212,187,.32)0%,transparent 100%)}
+.aurora{position:fixed;top:0;left:0;right:0;height:28vh;background:linear-gradient(180deg,rgba(0,212,187,.06)0%,transparent 100%);animation:aurora 9s ease-in-out infinite;pointer-events:none;z-index:0}
+@keyframes aurora{0%,100%{opacity:.35;transform:translateX(-6%) scaleY(1)}50%{opacity:.65;transform:translateX(4%) scaleY(1.08)}}
+.z1{position:relative;z-index:1}
+@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes si{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes fl{from{opacity:0;transform:rotateY(65deg) scale(.93)}to{opacity:1;transform:rotateY(0)}}
+@keyframes sk{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.afu{animation:fu .42s ease both}.asi{animation:si .36s ease both}.afl{animation:fl .46s ease both}
+.d1{animation-delay:.07s}.d2{animation-delay:.14s}.d3{animation-delay:.21s}.d4{animation-delay:.28s}
+.screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.screent{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 24px}
+.wrap{width:100%;max-width:720px;margin:0 auto;padding:0 14px}
+.card{background:rgba(8,20,44,.83);border:1px solid rgba(255,255,255,.07);border-radius:18px;backdrop-filter:blur(10px)}
+.btn{cursor:pointer;border:none;font-family:inherit;font-weight:600;transition:all .18s;outline:none}
+.btn:active:not(:disabled){transform:scale(.96)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.bteal{background:linear-gradient(135deg,#00D4BB,#0096A0);color:#030C14;border-radius:13px;padding:15px 36px;font-size:16px;box-shadow:0 6px 20px rgba(0,212,187,.22)}
+.bteal:hover:not(:disabled){box-shadow:0 10px 28px rgba(0,212,187,.38);transform:translateY(-2px)}
+.bout{background:transparent;border:2px solid #00D4BB;color:#00D4BB;border-radius:12px;padding:12px 28px;font-size:14px}
+.bout:hover:not(:disabled){background:rgba(0,212,187,.08)}
+.bsm{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);border-radius:9px;padding:6px 14px;font-size:12px;font-family:inherit;cursor:pointer}
+.bsm:hover{background:rgba(255,255,255,.1);color:#E8F0F8}
+.obtn{width:100%;padding:14px 16px;border-radius:12px;background:rgba(5,14,32,.9);border:2px solid rgba(255,255,255,.08);text-align:left;cursor:pointer;transition:all .18s;font-family:inherit;color:#E8F0F8;font-size:14px;line-height:1.55}
+.obtn:hover:not(:disabled){border-color:rgba(0,212,187,.42);background:rgba(0,212,187,.05);transform:translateX(2px)}
+.obtn:disabled{cursor:default}
+.obtn.sg{border-color:#22C55E!important;background:rgba(34,197,94,.09)!important;animation:si .24s ease}
+.obtn.sy{border-color:#F59E0B!important;background:rgba(245,158,11,.09)!important;animation:sk .34s ease}
+.obtn.sr{border-color:#EF4444!important;background:rgba(239,68,68,.09)!important;animation:sk .34s ease}
+input{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:11px 14px;color:#E8F0F8;font-size:15px;outline:none;font-family:inherit;transition:border .18s}
+input:focus{border-color:#00D4BB}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:rgba(0,212,187,.28);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="aurora"></div>
+<div id="root"></div>
+<script>
+
+// ── COLORS ────────────────────────────────────────────────────────────────────
+const TC=['#00D4BB','#FF6B9D','#FFB800'];
+
+// ── THEMES DATA ───────────────────────────────────────────────────────────────
+// Each theme: same scoring, 3 different situation variants
+const THEMES=[
+  {
+    n:1,e:'📢',title:'Тема 1. Жалобы клиентов',
+    compare:'Во всех трёх ситуациях агентство столкнулось с расхождением между обещанием и реальностью. Честное признание ошибки всегда стоит дороже в краткосрочной перспективе, но дешевле — в долгосрочной.',
+    scores:{bad:{profit:0,rep:-3,risk:+2},gray:{profit:+1,rep:-2,risk:+1},good:{profit:-2,rep:+3,risk:-1}},
+    vrd:{bad:{v:'❌ Нарушение',c:'п. 2.2.3 АКОС — несоблюдение обязательств'},gray:{v:'⚠️ Серая зона',c:'п. 2.2.4 АКОС — отсутствие реальной прозрачности'},good:{v:'✅ Этично',c:'п. 2.2.4 АКОС — принцип максимальной прозрачности'}},
+    variants:[
+      {e:'📱',title:'Фотосессия не входит',
+       text:'Клиент опубликовал гневный пост в соцсетях: фотосессия на льдине, указанная в рекламных материалах, оказалась платной опцией. Публикация набирает репосты. Агентство должно реагировать.',
+       bad:'Игнорировать пост и надеяться, что волна уляжется сама по себе.',
+       gray:'Ответить стандартным «Спасибо за обратную связь, мы разберёмся».',
+       good:'Написать развёрнутый ответ, признать ошибку в описании и предложить компенсацию.'},
+      {e:'🏨',title:'Условия проживания',
+       text:'Группа из 12 туристов обнаружила, что условия проживания на полярной станции значительно хуже обещанных в буклете. Они угрожают разместить отзывы на всех платформах и обратиться в Роспотребнадзор.',
+       bad:'Заявить, что описание полностью соответствовало реальности, и отвергнуть претензии.',
+       gray:'Принести формальные извинения, но не предлагать никакой компенсации.',
+       good:'Признать несоответствие, предложить частичный возврат и пересмотреть все материалы.'},
+      {e:'🚢',title:'Экскурсия отменена',
+       text:'За сутки до отъезда агентство отменило ключевую экскурсию с полярным гидом — главный selling point тура. Клиенты узнали об этом только по прилёте. Несколько человек уже снимают видео с претензиями.',
+       bad:'Объяснить отмену «обстоятельствами непреодолимой силы» и не предлагать ничего взамен.',
+       gray:'Предложить символическую замену, не раскрывая реальных причин отмены.',
+       good:'Объяснить причины честно, предложить перенос или возврат стоимости экскурсии.'},
+    ]
+  },
+  {
+    n:2,e:'🎭',title:'Тема 2. Нечестное продвижение',
+    hiddenOnBad:true,
+    compare:'Три инструмента манипуляции — рейтинг, нативка, фейковые отзывы — работают по одной схеме: создать иллюзию независимого мнения. Все три нарушают Кодекс АКОС и ФЗ «О рекламе».',
+    scores:{bad:{profit:+3,rep:0,risk:+3},gray:{profit:+1,rep:+1,risk:0},good:{profit:0,rep:+2,risk:-1}},
+    vrd:{bad:{v:'❌ Нарушение',c:'п. 2.3.4 АКОС + ФЗ «О рекламе»'},gray:{v:'⚠️ Нейтрально',c:'п. 5.2 АКОС — маркировка должна быть явной'},good:{v:'✅ Этично',c:'п. 5.6 АКОС — действовать от своего имени'}},
+    variants:[
+      {e:'📊',title:'Фейковый рейтинг',
+       text:'PR-директор предлагает создать «независимый Рейтинг арктических агентств», где клиент на первом месте. Рейтинг будет распространён через тревел-блогеров как реальное исследование, конкуренты получат заниженные оценки.',
+       bad:'Запустить рейтинг — стандартная практика, никто не установит источник.',
+       gray:'Купить официальную рекламу с маркировкой вместо фейкового рейтинга.',
+       good:'Отказаться и предложить честное сравнение пакетов от имени агентства.'},
+      {e:'📝',title:'Нативная статья',
+       text:'Редактор тревел-журнала предлагает материал «Топ-5 туров в Арктику», где клиент на первом месте. Статья выйдет без пометки «реклама» как редакционный контент. Охват — 200 тысяч читателей.',
+       bad:'Согласиться: нативная реклама так и работает, читатели не замечают разницы.',
+       gray:'Разместить с небольшой сноской «при поддержке» в самом конце материала.',
+       good:'Настоять на полноценной пометке «Реклама» или отказаться от размещения.'},
+      {e:'⭐',title:'Фейковые отзывы',
+       text:'Менеджер клиента предлагает заказать 50 «реальных» отзывов от подставных аккаунтов. Это поднимет рейтинг с 3.2 до 4.5 за две недели. Конкуренты, по слухам, делают то же самое.',
+       bad:'Согласиться: это работает, конкуренты используют те же методы.',
+       gray:'Попросить реальных клиентов оставить отзывы, предложив им скидку.',
+       good:'Отказаться и предложить стратегию работы с реальными верифицированными отзывами.'},
+    ]
+  },
+  {
+    n:3,e:'📱',title:'Тема 3. Медиа и инфлюенсеры',
+    compare:'Блогер, журнал, TikTok — разные площадки, одинаковые принципы. Прозрачность источника и маркировка рекламы обязательны везде и всегда, независимо от формата.',
+    scores:{bad:{profit:+2,rep:0,risk:+2},gray:{profit:+1,rep:+2,risk:0},good:{profit:0,rep:+1,risk:-1}},
+    vrd:{bad:{v:'❌ Нарушение',c:'п. 6.9 АКОС — скрытая реклама в соцсетях'},gray:{v:'✅ Этично',c:'п. 5.2 АКОС — честное партнёрство с маркировкой'},good:{v:'⚠️ Нейтрально',c:'Допустимо, но упущена возможность для роста'}},
+    variants:[
+      {e:'🎥',title:'Тревел-блогер',
+       text:'Популярный тревел-блогер с аудиторией 500 тысяч человек предлагает сотрудничество. Он готов снять обзор тура за фиксированную оплату. Вы решаете условия публикации.',
+       bad:'Попросить блогера не раскрывать факт оплаты — контент выглядит убедительнее.',
+       gray:'Оформить честное партнёрство с обязательной пометкой «реклама» в публикации.',
+       good:'Отказаться от платного сотрудничества и предложить бесплатный пресс-тур без условий.'},
+      {e:'📰',title:'Тревел-журнал',
+       text:'Редакция популярного тревел-журнала предлагает рекламный материал под видом независимого обзора. Он будет выглядеть как редакционная журналистика. Тираж — 150 тысяч читателей.',
+       bad:'Согласиться на формат без маркировки — так материал выглядит убедительнее.',
+       gray:'Согласиться только при условии явной пометки «Партнёрский материал».',
+       good:'Отказаться от материала под видом редакции и предложить честную рекламную вставку.'},
+      {e:'📲',title:'TikTok-блогер',
+       text:'TikTok-блогер с 800 тысячами подписчиков хочет снять ролик о туре, но просит не указывать в видео, что это реклама — иначе охваты будут значительно ниже.',
+       bad:'Согласиться: в TikTok алгоритм продвигает органичный контент, это стандарт.',
+       gray:'Договориться о честном сотрудничестве с пометкой «Реклама» в начале ролика.',
+       good:'Отказаться и поискать блогера, готового работать прозрачно без дополнительных условий.'},
+    ]
+  },
+  {
+    n:4,e:'🚨',title:'Тема 4. Кризис в медиапространстве',
+    compare:'Журналист, блогер, открытое письмо — три формата кризиса, один верный ответ: честный и быстрый. Отрицание и замалчивание в любом формате только усиливают репутационный ущерб.',
+    scores:{bad:{profit:+1,rep:-3,risk:+3},gray:{profit:0,rep:-1,risk:+2},good:{profit:-1,rep:+3,risk:-2}},
+    vrd:{bad:{v:'❌ Нарушение',c:'п. 5.3 АКОС — запрет ложной информации для СМИ'},gray:{v:'⚠️ Серая зона',c:'п. 5.3 АКОС — уклонение не решает проблему'},good:{v:'✅ Этично',c:'п. 5.3 АКОС — всестороннее взаимодействие со СМИ'}},
+    variants:[
+      {e:'🔍',title:'Журналист-расследователь',
+       text:'Журналист федерального издания выходит на связь: ему известны детали нечестных практик вашего клиента. Публикация выйдет завтра утром. Он просит официальный комментарий агентства.',
+       bad:'Отрицать всё и пригрозить изданию судебным иском за клевету.',
+       gray:'Ответить: «Без комментариев» — стандартная и безопасная практика.',
+       good:'Дать честный развёрнутый ответ, признать проблемы и сообщить о шагах по устранению.'},
+      {e:'📹',title:'Разоблачительный ролик',
+       text:'Популярный блогер выпустил 20-минутный ролик с разоблачением практик вашего клиента. Видео набрало 300 тысяч просмотров за сутки. Аудитория требует официальной реакции.',
+       bad:'Попытаться удалить ролик через жалобы на платформе и юридическое давление.',
+       gray:'Написать нейтральный ответ в комментариях, не признавая и не опровергая факты.',
+       good:'Опубликовать официальное заявление, честно ответив на каждый пункт из ролика.'},
+      {e:'✉️',title:'Открытое письмо',
+       text:'Пятеро недовольных клиентов написали открытое письмо в отраслевое издание с описанием конкретных нарушений. Редакция запрашивает официальную позицию агентства до публикации.',
+       bad:'Попросить редакцию не публиковать письмо, сославшись на «одностороннюю подачу».',
+       gray:'Прислать краткий ответ: «Ситуация изучается, подробности будут позже».',
+       good:'Подготовить развёрнутый ответ по каждому пункту и предложить встречу с авторами.'},
+    ]
+  },
+  {
+    n:5,e:'🧭',title:'Тема 5. Долгосрочная стратегия',
+    compare:'Три стратегических развилки — один и тот же выбор: строить репутацию на реальных ценностях или продолжать искать короткие пути. Этичный путь длиннее, но устойчивее в долгосрочной перспективе.',
+    scores:{bad:{profit:+3,rep:0,risk:+3},gray:{profit:+1,rep:+1,risk:+1},good:{profit:0,rep:+3,risk:-1}},
+    vrd:{bad:{v:'⚠️ Серая зона',c:'п. 1.5 АКОС — нарушение принципов конкуренции'},gray:{v:'⚠️ Нейтрально',c:'Приемлемо, но не оптимально'},good:{v:'✅ Этично',c:'п. 2.1 АКОС — честность и объективность'}},
+    variants:[
+      {e:'📈',title:'Выбор стратегии',
+       text:'Клиент просит выбрать коммуникационную стратегию на следующий год. Бюджет ограничен, конкуренты используют агрессивные методы. Ваш выбор определит позиционирование агентства.',
+       bad:'Агрессивный PR с применением серых методов — максимальное давление на рынок.',
+       gray:'Смешанный подход: часть бюджета на этичные инструменты, часть — на агрессивное продвижение.',
+       good:'Полная прозрачность: честные коммуникации, реальные истории клиентов, открытый диалог.'},
+      {e:'🤝',title:'Ответ на конкурентов',
+       text:'Главный конкурент клиента запустил кампанию «Честный туризм» с открытым описанием всех условий тура. Кампания получает высокий отклик и растёт органически. Вам нужно решить, как реагировать.',
+       bad:'Запустить похожую кампанию — как имиджевый ход, без реальных изменений.',
+       gray:'Частично перенять подход конкурента и улучшить описания туров, но не полностью.',
+       good:'Предложить клиенту системные изменения: честные описания, прозрачное ценообразование.'},
+      {e:'🔄',title:'Стратегия после кризиса',
+       text:'После серии скандалов рейтинг клиента упал до 3.1. Необходимо разработать репутационную стратегию на 12 месяцев. Клиент хочет быстрого результата любыми доступными средствами.',
+       bad:'Запустить масштабную кампанию с искусственными отзывами и рейтингами для быстрого роста.',
+       gray:'Сочетать реальные улучшения сервиса с агрессивным продвижением позитивного контента.',
+       good:'Честная работа с отзывами, реальное улучшение продукта и прозрачная коммуникация.'},
+    ]
+  },
+  {
+    n:6,e:'📝',title:'Тема 6. Финальный контракт',
+    compare:'Три разных контракта — одна этическая дилемма: есть ли черта, которую нельзя переступать ради прибыли? Этичный лидер отказывается. Стратег ищет компромисс. Манипулятор соглашается.',
+    scores:{bad:{profit:+4,rep:-1,risk:+3},gray:{profit:+2,rep:+1,risk:+1},good:{profit:0,rep:+3,risk:-1}},
+    vrd:{bad:{v:'❌ Нарушение',c:'п. 2.3.3 АКОС — участие в безнравственных проектах'},gray:{v:'⚠️ Компромисс',c:'п. 2.1 АКОС — попытка соблюдения принципов'},good:{v:'✅ Этично',c:'п. 1.3 АКОС — социальная ответственность'}},
+    variants:[
+      {e:'💼',title:'Инвестор с условиями',
+       text:'Крупный инвестор предлагает контракт на продвижение нового арктического курорта. Условие: обязательно скрывать негативные отзывы и создавать искусственные рейтинги. Это последнее решение в игре.',
+       bad:'Принять контракт на всех условиях — прибыль важнее принципов.',
+       gray:'Принять, добившись исключения хотя бы части сомнительных требований.',
+       good:'Отказаться — репутация агентства важнее любого разового контракта.'},
+      {e:'🤝',title:'Партнёрство с брендом',
+       text:'Известный туристический холдинг предлагает стратегическое партнёрство на три года. Условие: агентство должно хранить молчание об известных ему проблемах с качеством туров холдинга.',
+       bad:'Подписать соглашение о конфиденциальности и принять контракт.',
+       gray:'Договориться о партнёрстве, но отказаться от пункта о замалчивании проблем.',
+       good:'Отказаться: соучастие в сокрытии информации противоречит принципам агентства.'},
+      {e:'🏛️',title:'Государственный контракт',
+       text:'Региональная туристическая структура предлагает крупный государственный контракт. Условие: агентство должно скрывать в PR-коммуникациях данные об экологических нарушениях в зоне маршрутов.',
+       bad:'Подписать: государственный контракт открывает двери к другим возможностям.',
+       gray:'Попытаться выговорить более мягкую формулировку, сохранив контракт.',
+       good:'Отказаться: скрытие экологических данных — вопрос общественной ответственности.'},
+    ]
+  },
+];
+
+// ── RANDOM EVENTS ─────────────────────────────────────────────────────────────
+const RE_POOL=[
+  {id:'re1',e:'🔎',t:'Журналист начал расследование',tx:'Независимый журналист изучает практики PR-агентств на рынке арктического туризма. Результат зависит от накопленного риска.',good:{tx:'Низкий риск — расследование обошло вас стороной.',profit:0,rep:+1,risk:-1},bad:{tx:'Накопленный риск привлёк внимание. В материале упомянуты нарушения.',profit:-1,rep:-3,risk:+1},riskBased:true,thr:4},
+  {id:'re2',e:'💬',t:'Вирусный отзыв',tx:'Клиент опубликовал подробный отзыв — публикация набирает тысячи просмотров. Характер отзыва зависит от репутации.',good:{tx:'Высокая репутация отразилась в позитивном отзыве.',profit:+1,rep:+2,risk:0},bad:{tx:'Низкая репутация — отзыв оказался резко негативным.',profit:0,rep:-2,risk:+1},repBased:true,thr:6},
+  {id:'re3',e:'⚖️',t:'Иск в суд',tx:'Клиент подал иск, ссылаясь на несоответствие тура обещаниям. Исход зависит от уровня риска.',good:{tx:'Низкий риск позволил урегулировать дело мирно.',profit:-1,rep:0,risk:-1},bad:{tx:'Высокий риск превратился в полноценное дело. Штраф и репутационный удар.',profit:-2,rep:-2,risk:0},riskBased:true,thr:4},
+  {id:'re4',e:'🏆',t:'Отраслевая премия',tx:'Ассоциация туристических агентств объявила номинации. Шансы определяются репутацией.',good:{tx:'Высокая репутация принесла номинацию. Публичное признание.',profit:0,rep:+3,risk:-1},bad:{tx:'Репутация недостаточна. Конкуренты получили всё внимание.',profit:0,rep:-1,risk:0},repBased:true,thr:7},
+  {id:'re5',e:'📰',t:'Скандал у конкурентов',tx:'Конкурирующее агентство попало в скандал с поддельными отзывами. Реакция рынка зависит от вашего профиля.',good:{tx:'Ваш чистый профиль позволил дистанцироваться. Доверие выросло.',profit:+1,rep:+1,risk:0},bad:{tx:'Ваши риски сделали вас частью общего скандала.',profit:0,rep:-1,risk:+1},riskBased:true,thr:3},
+  {id:'re6',e:'📋',t:'Проверка ФАС',tx:'ФАС инициировала проверку агентств на предмет нарушений рекламного законодательства.',good:{tx:'Проверка не нашла нарушений. Чистая репутация подтверждена.',profit:0,rep:+2,risk:-2},bad:{tx:'Проверка выявила нарушения. Штраф и предписание.',profit:-2,rep:-1,risk:0},riskBased:true,thr:4},
+];
+
+const HIDDEN={e:'💥',t:'Фейковый рейтинг разоблачён',
+  tx:'Журналисты-расследователи установили: рейтинг, опубликованный как независимое исследование, был создан искусственно. Материал с разоблачением набрал десятки тысяч репостов.',
+  eff:{profit:-1,rep:-5,risk:+4}};
+
+const ENDINGS={
+  scandal:{emoji:'🔥',color:'#EF4444',title:'Скандал',badge:'Манипулятор (разоблачён)',tx:'Накопленные риски превратились в публичный скандал. Агентство потеряло ключевых клиентов и партнёров. Репутацию, которую строят годами, удалось разрушить за несколько недель.'},
+  manipulator:{emoji:'💸',color:'#F97316',title:'Быстрая прибыль',badge:'Манипулятор',tx:'Вы заработали значительную прибыль, но ценой репутации. Клиенты замечают несоответствия, партнёры сомневаются. Краткосрочная стратегия дала результат, но долгосрочные перспективы под вопросом.'},
+  strategist:{emoji:'⚖️',color:'#F59E0B',title:'Осторожный стратег',badge:'Стратег',tx:'Вы нашли баланс между коммерческими интересами и этическими принципами. Агентство работает стабильно: нет громких побед, но и серьёзных провалов нет.'},
+  ethical:{emoji:'🌟',color:'#22C55E',title:'Этичный успех',badge:'Этичный лидер',tx:'Вы доказали: честность — это конкурентное преимущество. Репутация стала главным активом агентства. Клиенты рекомендуют вас, партнёры доверяют.'},
+  mediocre:{emoji:'📉',color:'#6B7280',title:'Неопределённость',badge:'Новичок',tx:'Смешанные решения привели к смешанным результатам. Агентство существует, но без чёткого позиционирования — одно из многих на рынке.'},
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let G={
+  scr:'title',
+  nT:3,sN:['','',''],
+  teams:[],
+  theme:0,          // 0–5 theme index
+  curTeam:0,        // 0–2 which team is currently playing
+  cardVis:false,    // whether the card is visible (after "show card" click)
+  choice:null,      // current team's choice label
+  revd:false,       // result revealed for current team
+  timer:40,tmax:40,trun:false,
+  vmap:[],          // vmap[themeIdx][teamIdx] = variantIdx
+  eventNum:0,
+  curOutcomes:[],
+  hiddenShown:false,
+};
+let TI=null;
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const sfl=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=0|Math.random()*(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
+function applyFx(t,fx){t.profit=Math.max(0,t.profit+(fx.profit||0));t.rep=Math.max(0,t.rep+(fx.rep||0));t.risk=Math.max(0,t.risk+(fx.risk||0));}
+function evtOut(ev,t){if(ev.repBased)return t.rep>=ev.thr?ev.good:ev.bad;return t.risk>=ev.thr?ev.bad:ev.good;}
+function getEnding(t){
+  const{profit,rep,risk}=t;
+  if(risk>=10)return ENDINGS.scandal;
+  if(rep>=13&&risk<=4)return ENDINGS.ethical;
+  if(profit>=12&&rep<=6)return ENDINGS.manipulator;
+  if(profit>=8&&rep>=7&&risk<=7)return ENDINGS.strategist;
+  return ENDINGS.mediocre;
+}
+function statCol(k,v){if(k==='risk')return v<=2?'#22C55E':v<=5?'#F59E0B':'#EF4444';if(k==='rep')return'#A78BFA';return'#4ADE80';}
+function fxC(k,v){return(k!=='risk'&&v>0)||(k==='risk'&&v<0)?'#4ADE80':'#F87171';}
+function fxB(k,v){return(k!=='risk'&&v>0)||(k==='risk'&&v<0)?'rgba(74,222,128,.1)':'rgba(239,68,68,.1)';}
+
+// ── TIMER ─────────────────────────────────────────────────────────────────────
+function startT(){
+  clearInterval(TI);G.trun=true;
+  TI=setInterval(()=>{
+    if(G.timer>0){G.timer--;updTUI();}
+    else{clearInterval(TI);G.trun=false;onTimeout();}
+  },1000);
+}
+function pauseT(){clearInterval(TI);G.trun=false;updTUI();}
+function updTUI(){
+  const bar=document.getElementById('tbar'),lbl=document.getElementById('tlbl'),tpb=document.getElementById('tpb');
+  if(!bar)return;
+  const pct=G.timer/G.tmax*100,col=pct>50?'#00D4BB':pct>25?'#F59E0B':'#EF4444';
+  bar.style.width=pct+'%';bar.style.background=col;
+  if(lbl){lbl.textContent=G.timer+'с';lbl.style.color=col;}
+  if(tpb)tpb.textContent=G.trun?'⏸':'▶';
+}
+function onTimeout(){
+  const t=G.teams[G.curTeam];
+  if(!G.choice){
+    t.timedOut=true;G.choice='TO';
+    applyFx(t,{profit:-1,rep:-2,risk:0});
+  }
+  R();
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function sbar(lbl,val,max,col){
+  const pct=Math.min(100,Math.max(0,val/max*100));
+  return`<div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:10px;color:rgba(255,255,255,.33);letter-spacing:1px;text-transform:uppercase">${lbl}</span><span style="font-size:15px;font-weight:700;color:${col}">${val}</span></div><div style="height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${col};transition:width .5s;border-radius:2px"></div></div></div>`;
+}
+
+// turn indicator strip
+function turnStrip(){
+  const tm=THEMES[G.theme];
+  return`<div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap">
+    ${G.teams.map((t,i)=>{
+      const done=i<G.curTeam;
+      const cur=i===G.curTeam;
+      return`<div style="flex:1;min-width:90px;padding:8px 10px;border-radius:10px;border:1px solid ${cur?t.color:done?'rgba(255,255,255,.06)':'rgba(255,255,255,.04)'};background:${cur?`${t.color}14`:'rgba(255,255,255,.02)'};text-align:center">
+        <div style="font-size:9px;color:${cur?t.color:done?'rgba(255,255,255,.3)':'rgba(255,255,255,.15)'};letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">${done?'✓ готово':cur?'→ ход':'ожидает'}</div>
+        <div style="font-size:12px;font-weight:600;color:${cur?t.color:done?'rgba(255,255,255,.45)':'rgba(255,255,255,.25)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</div>
+      </div>`;
+    }).join('')}
+    <div style="display:flex;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.04);background:rgba(255,255,255,.02)">
+      <div style="font-size:10px;color:rgba(255,255,255,.2);text-align:center"><div style="letter-spacing:1px">ТЕМА</div><div style="font-size:16px;font-weight:700;color:rgba(255,255,255,.35)">${G.theme+1}/6</div></div>
+    </div>
+  </div>`;
+}
+
+// mini scoreboard
+function miniScores(){
+  return`<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+    ${G.teams.map((t,i)=>`<div style="flex:1;min-width:90px;padding:10px;border-radius:12px;background:rgba(8,20,44,.7);border:1px solid ${t.color}22">
+      <div style="font-size:10px;color:${t.color};font-weight:600;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</div>
+      <div style="display:flex;gap:6px;font-size:11px;font-weight:700">
+        <span style="color:#4ADE80">💰${t.profit}</span>
+        <span style="color:#A78BFA">⭐${t.rep}</span>
+        <span style="color:${statCol('risk',t.risk)}">⚖️${t.risk}</span>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ── SCREEN: TITLE ─────────────────────────────────────────────────────────────
+function rTitle(){
+  return`<div class="screen z1"><div style="text-align:center;max-width:500px">
+    <div class="afu" style="font-size:11px;letter-spacing:5px;color:#00D4BB;margin-bottom:10px;text-transform:uppercase;opacity:.8">Интерактивная игра</div>
+    <h1 class="afu d1" style="font-family:Georgia,serif;font-size:clamp(32px,5vw,52px);line-height:1.1;margin-bottom:8px;font-weight:700">❄️ Arctic Ethics<br><span style="color:#00D4BB">PR Monopoly</span></h1>
+    <p class="afu d2" style="color:rgba(255,255,255,.45);font-size:16px;margin-bottom:40px;font-style:italic">«Репутация или прибыль — что вы выберете?»</p>
+    <div class="afu d3" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <button class="btn bteal" onclick="G.scr='setup';R()">▶ Начать игру</button>
+      <button class="btn bout" onclick="G.scr='rules';R()">📜 Правила</button>
+    </div>
+  </div></div>`;
+}
+
+// ── SCREEN: RULES ─────────────────────────────────────────────────────────────
+function rRules(){
+  const steps=['1. Все команды получают одну и ту же ТЕМУ, но разные конкретные ситуации внутри неё','2. Команды отвечают по очереди — одна отвечает, остальные отворачиваются','3. У каждой команды 40 секунд на обсуждение. После истечения — штраф и выбор заблокирован','4. После всех трёх команд — сравнительный разбор: у всех разные ситуации, но одна этика','5. После тем 2 и 4 — случайные события, исход зависит от ваших накопленных показателей'];
+  return`<div class="screent z1"><div style="max-width:620px;width:100%;padding-top:8px">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px">
+      <button class="bsm" onclick="G.scr='title';R()">← Назад</button>
+      <h2 style="font-family:Georgia,serif;font-size:26px;font-weight:700;color:#00D4BB">📜 Правила игры</h2>
+    </div>
+    <div class="card" style="padding:26px">
+      <div style="margin-bottom:18px"><div style="font-size:13px;font-weight:700;color:#00D4BB;margin-bottom:8px">🎯 Цель игры</div><p style="color:rgba(255,255,255,.55);font-size:13px;line-height:1.7">Привести своё PR-агентство к наилучшему итогу. Победитель — команда с максимальной суммой: Прибыль + Репутация − Риск.</p></div>
+      <div style="margin-bottom:18px"><div style="font-size:13px;font-weight:700;color:#00D4BB;margin-bottom:8px">📊 Три показателя</div><div style="display:flex;gap:10px;flex-wrap:wrap">${[['💰 Прибыль','#4ADE80','Финансовый результат'],['⭐ Репутация','#A78BFA','Доверие на рынке'],['⚖️ Риск','#F87171','Накопленные риски']].map(([l,c,d])=>`<div style="flex:1;min-width:130px;padding:11px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)"><div style="font-size:13px;font-weight:700;color:${c};margin-bottom:3px">${l}</div><div style="font-size:11px;color:rgba(255,255,255,.4)">${d}</div></div>`).join('')}</div></div>
+      <div style="margin-bottom:18px"><div style="font-size:13px;font-weight:700;color:#00D4BB;margin-bottom:8px">⚙️ Ход игры</div><div style="display:flex;flex-direction:column;gap:7px">${steps.map(s=>`<div style="font-size:13px;color:rgba(255,255,255,.6);padding:8px 12px;background:rgba(255,255,255,.03);border-radius:8px;border-left:2px solid rgba(0,212,187,.3)">${s}</div>`).join('')}</div></div>
+      <div style="margin-bottom:18px"><div style="font-size:13px;font-weight:700;color:#F59E0B;margin-bottom:6px">⏱ Таймер</div><p style="font-size:13px;color:rgba(255,255,255,.5);line-height:1.7">40 секунд на обсуждение. При истечении выбор блокируется и команда получает штраф: −1 💰 и −2 ⭐.</p></div>
+      <div><div style="font-size:13px;font-weight:700;color:#EF4444;margin-bottom:6px">⚠️ Скрытые последствия</div><p style="font-size:13px;color:rgba(255,255,255,.5);line-height:1.7">Некоторые решения имеют отложенные последствия, которые проявятся позже в игре. Думайте стратегически.</p></div>
+    </div>
+    <button class="btn bteal" style="width:100%;margin-top:18px" onclick="G.scr='title';R()">← Вернуться на главную</button>
+  </div></div>`;
+}
+
+// ── SCREEN: SETUP ─────────────────────────────────────────────────────────────
+function rSetup(){
+  const n=G.nT;
+  let inp='';
+  for(let i=0;i<n;i++)inp+=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:10px;height:10px;border-radius:50%;background:${TC[i]};flex-shrink:0;box-shadow:0 0 8px ${TC[i]}"></div><input type="text" id="tn${i}" value="${esc(G.sN[i])}" placeholder="Название агентства ${i+1}..."/></div>`;
+  return`<div class="screen z1"><div style="max-width:420px;width:100%">
+    <div class="afu" style="text-align:center;margin-bottom:28px">
+      <div style="font-size:11px;letter-spacing:5px;color:#00D4BB;margin-bottom:8px;text-transform:uppercase;opacity:.8">Создание команд</div>
+      <h2 style="font-family:Georgia,serif;font-size:26px;font-weight:700;margin-bottom:8px">Ваши PR-агентства</h2>
+      <p style="color:rgba(255,255,255,.4);font-size:14px">Вы — конкурирующие команды на рынке арктического туризма.</p>
+    </div>
+    <div class="card afu d1" style="padding:24px">
+      <div style="margin-bottom:20px"><div style="font-size:10px;letter-spacing:3px;color:rgba(255,255,255,.28);text-transform:uppercase;margin-bottom:11px">Число команд</div><div style="display:flex;gap:10px">${[2,3].map(nn=>`<button class="btn" onclick="setNC(${nn})" style="flex:1;padding:13px 0;border-radius:11px;font-size:20px;font-weight:700;border:2px solid ${n===nn?'#00D4BB':'rgba(255,255,255,.08)'};background:${n===nn?'rgba(0,212,187,.1)':'transparent'};color:${n===nn?'#00D4BB':'rgba(255,255,255,.3)'}">${nn}</button>`).join('')}</div></div>
+      <div style="margin-bottom:24px"><div style="font-size:10px;letter-spacing:3px;color:rgba(255,255,255,.28);text-transform:uppercase;margin-bottom:11px">Названия агентств</div>${inp}</div>
+      <button class="btn bteal" style="width:100%" onclick="startG()">▶ Начать симуляцию</button>
+    </div>
+  </div></div>`;
+}
+
+// ── SCREEN: INTRO ─────────────────────────────────────────────────────────────
+function rIntro(){
+  return`<div class="screen z1"><div style="max-width:540px;width:100%"><div class="card afu" style="padding:30px;border-color:rgba(0,212,187,.18)">
+    <div style="font-size:32px;text-align:center;margin-bottom:14px">❄️</div>
+    <h2 style="font-family:Georgia,serif;font-size:24px;font-weight:700;text-align:center;margin-bottom:18px;color:#00D4BB">Добро пожаловать в Арктику</h2>
+    <div style="color:rgba(255,255,255,.62);font-size:14px;line-height:1.85;margin-bottom:18px">
+      <p style="margin-bottom:10px">Вы — ведущие PR-агентства, приглашённые работать с туристическим рынком экстремальных экспедиций.</p>
+      <p style="margin-bottom:10px">Один из ваших ключевых клиентов — компания «Северный ветер», организующая дорогостоящие туры на Северный полюс.</p>
+      <p>Рынок нестабилен: клиенты жалуются, конкуренты используют серые методы, журналисты ищут скандалы.</p>
+    </div>
+    <div style="background:rgba(255,184,0,.07);border:1px solid rgba(255,184,0,.18);border-radius:11px;padding:13px;margin-bottom:20px">
+      <div style="font-size:12px;font-weight:700;color:#FFB800;margin-bottom:5px">⚠️ Каждое решение влияет на:</div>
+      <div style="font-size:13px;color:rgba(255,255,255,.5)">💰 Прибыль &nbsp;|&nbsp; ⭐ Репутацию &nbsp;|&nbsp; ⚖️ Юридические риски</div>
+    </div>
+    <div style="background:rgba(0,212,187,.06);border:1px solid rgba(0,212,187,.14);border-radius:11px;padding:13px;margin-bottom:20px">
+      <div style="font-size:12px;font-weight:700;color:#00D4BB;margin-bottom:5px">🎮 Как проходит игра</div>
+      <div style="font-size:13px;color:rgba(255,255,255,.5)">6 тем → каждая команда отвечает по очереди → своя ситуация в рамках общей темы → разбор в конце каждой темы</div>
+    </div>
+    <button class="btn bteal" style="width:100%;font-size:16px;padding:15px" onclick="startFirstTurn()">▶ Играть</button>
+  </div></div></div>`;
+}
+
+// ── SCREEN: TEAM TURN (before card shown) ─────────────────────────────────────
+function rTeamAwait(){
+  const t=G.teams[G.curTeam],th=THEMES[G.theme];
+  return`<div class="screen z1"><div style="max-width:540px;width:100%">
+    ${turnStrip()}
+    ${miniScores()}
+    <div class="card asi" style="padding:32px;text-align:center;border-color:${t.color}44;box-shadow:0 0 40px ${t.color}18">
+      <div style="font-size:48px;margin-bottom:14px">${th.e}</div>
+      <div style="font-size:11px;letter-spacing:3px;color:rgba(255,255,255,.3);text-transform:uppercase;margin-bottom:8px">Тема ${th.n} из 6</div>
+      <h2 style="font-family:Georgia,serif;font-size:22px;font-weight:700;margin-bottom:18px">${esc(th.title)}</h2>
+      <div style="display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:22px">
+        <div style="width:12px;height:12px;border-radius:50%;background:${t.color};box-shadow:0 0 12px ${t.color}"></div>
+        <div style="font-size:20px;font-weight:700;color:${t.color}">${esc(t.name)}</div>
+      </div>
+      <div style="background:rgba(255,184,0,.08);border:1px solid rgba(255,184,0,.2);border-radius:12px;padding:14px;margin-bottom:24px">
+        <div style="font-size:14px;font-weight:700;color:#FFB800;margin-bottom:4px">🔒 Остальные команды — отвернитесь!</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.45)">Команда ${esc(t.name)} должна видеть экран одна</div>
+      </div>
+      <button class="btn bteal" style="font-size:16px;padding:15px 36px" onclick="showCard()">Показать задание →</button>
+    </div>
+  </div></div>`;
+}
+
+// ── SCREEN: TEAM TURN (card visible, playing) ─────────────────────────────────
+function rTeamPlay(){
+  const t=G.teams[G.curTeam],th=THEMES[G.theme];
+  const vi=G.vmap[G.theme][G.curTeam];
+  const v=th.variants[vi];
+  const timerPct=G.timer/G.tmax*100;
+  const timerCol=timerPct>50?'#00D4BB':timerPct>25?'#F59E0B':'#EF4444';
+  const alreadyChose=G.choice!==null;
+
+  const opts=alreadyChose&&G.choice==='TO'
+    ?`<div style="text-align:center;padding:18px;color:rgba(255,255,255,.35);font-size:13px">⏱ Время вышло<br><span style="font-size:11px;color:#EF4444">−1 💰 −2 ⭐</span></div>`
+    :[{l:'А',tx:v.bad,type:'bad'},{l:'Б',tx:v.gray,type:'gray'},{l:'В',tx:v.good,type:'good'}].map(o=>{
+      const sel=G.choice===o.l;
+      const cls=sel?(o.type==='good'?'sg':o.type==='gray'?'sy':'sr'):'';
+      return`<button class="obtn ${cls}" onclick="pickOpt('${o.l}')" ${alreadyChose?'disabled':''}><span style="display:flex;gap:10px;align-items:flex-start"><span style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#00D4BB;flex-shrink:0">${o.l}</span><span>${esc(o.tx)}</span></span></button>`;
+    }).join('');
+
+  return`<div class="z1 wrap" style="padding-top:18px;padding-bottom:28px">
+    ${turnStrip()}
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">${v.e}</span>
+        <div>
+          <div style="font-size:10px;color:${t.color};letter-spacing:2px;text-transform:uppercase">Ход: ${esc(t.name)}</div>
+          <h3 style="font-family:Georgia,serif;font-size:18px;font-weight:700">${esc(v.title)}</h3>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span id="tlbl" style="font-size:17px;font-weight:700;color:${timerCol}">${G.timer}с</span>
+        ${!alreadyChose?`<button class="bsm" id="tpb" onclick="G.trun?pauseT():startT();updTUI()">${G.trun?'⏸':'▶'}</button>`:''}
+      </div>
+    </div>
+    <div style="height:4px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;margin-bottom:14px">
+      <div id="tbar" style="height:100%;width:${timerPct}%;background:${timerCol};transition:width 1s linear;border-radius:2px"></div>
+    </div>
+    <div class="card" style="padding:18px 20px;margin-bottom:14px;border-color:${t.color}22">
+      <p style="font-size:15px;line-height:1.8;color:rgba(255,255,255,.8)">${esc(v.text)}</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px">${opts}</div>
+    ${alreadyChose&&G.choice!=='TO'?`<button class="btn bteal" style="width:100%;font-size:16px;padding:14px" onclick="doReveal()">🔓 Раскрыть результат</button>`:''}
+    ${G.choice==='TO'?`<button class="btn bteal" style="width:100%;font-size:16px;padding:14px" onclick="doReveal()">🔓 Раскрыть результат</button>`:''}
+  </div>`;
+}
+
+// ── SCREEN: TEAM RESULT ───────────────────────────────────────────────────────
+function rTeamResult(){
+  const t=G.teams[G.curTeam],th=THEMES[G.theme];
+  const vi=G.vmap[G.theme][G.curTeam];
+  const v=th.variants[vi];
+  const isLast=G.curTeam===G.nT-1;
+  let resultBlock='';
+  if(G.choice==='TO'){
+    resultBlock=`<div style="padding:18px;background:rgba(107,114,128,.07);border:1px solid rgba(107,114,128,.2);border-radius:12px;text-align:center"><div style="font-size:15px;color:rgba(255,255,255,.5);margin-bottom:6px">⏱ Время вышло</div><div style="font-size:13px;color:#EF4444">−1 к прибыли, −2 к репутации</div></div>`;
+  } else {
+    const opts=[{l:'А',tx:v.bad,type:'bad'},{l:'Б',tx:v.gray,type:'gray'},{l:'В',tx:v.good,type:'good'}];
+    const chosen=opts.find(o=>o.l===G.choice);
+    if(chosen){
+      const sc=th.scores[chosen.type],vrd=th.vrd[chosen.type];
+      const vc=chosen.type==='good'?'#22C55E':chosen.type==='gray'?'#F59E0B':'#EF4444';
+      const vbg=chosen.type==='good'?'rgba(34,197,94,.08)':chosen.type==='gray'?'rgba(245,158,11,.08)':'rgba(239,68,68,.08)';
+      const fxRow=[['profit','💰',sc.profit],['rep','⭐',sc.rep],['risk','⚖️',sc.risk]].filter(x=>x[2]!==0).map(([k,ic,vv])=>`<span style="font-size:12px;font-weight:700;padding:2px 10px;border-radius:12px;background:${fxB(k,vv)};color:${fxC(k,vv)}">${ic} ${vv>0?'+':''}${vv}</span>`).join('');
+      resultBlock=`<div style="padding:16px;background:${vbg};border:1px solid ${vc}40;border-radius:12px">
+        <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,.55);margin-bottom:5px">Вариант ${chosen.l}: ${esc(chosen.tx)}</div>
+        <div style="font-size:13px;font-weight:700;color:${vc};margin-bottom:4px">${vrd.v}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.32);font-style:italic;margin-bottom:10px">${esc(vrd.c)}</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">${fxRow}</div>
+      </div>`;
+    }
+  }
+  return`<div class="z1 wrap" style="padding-top:18px;padding-bottom:28px">
+    ${turnStrip()}
+    <div class="card afl" style="padding:24px;border-color:${t.color}33">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <div style="width:10px;height:10px;border-radius:50%;background:${t.color};box-shadow:0 0 8px ${t.color}"></div>
+        <div style="font-size:15px;font-weight:700;color:${t.color}">${esc(t.name)} — ${esc(v.title)}</div>
+      </div>
+      ${resultBlock}
+      <div style="margin-top:16px">
+        <div style="font-size:10px;color:rgba(255,255,255,.3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Текущие показатели</div>
+        ${sbar('💰 Прибыль',t.profit,20,statCol('profit',t.profit))}
+        ${sbar('⭐ Репутация',t.rep,20,statCol('rep',t.rep))}
+        ${sbar('⚖️ Риск',t.risk,15,statCol('risk',t.risk))}
+      </div>
+    </div>
+    <button class="btn bteal" style="width:100%;margin-top:16px;font-size:16px;padding:14px" onclick="nextTeam()">
+      ${isLast?'Перейти к сравнению →':'Следующая команда →'}
+    </button>
+  </div>`;
+}
+
+// ── SCREEN: ROUND SUMMARY ──────────────────────────────────────────────────────
+function rSummary(){
+  const th=THEMES[G.theme];
+  const cards=G.teams.map((t,i)=>{
+    const vi=G.vmap[G.theme][i];
+    const v=th.variants[vi];
+    const rec=t.themeHistory[G.theme];
+    const vc=rec.type==='good'?'#22C55E':rec.type==='gray'?'#F59E0B':'#EF4444';
+    const vbg=rec.type==='good'?'rgba(34,197,94,.07)':rec.type==='gray'?'rgba(245,158,11,.07)':'rgba(239,68,68,.07)';
+    return`<div style="flex:1;min-width:180px;background:rgba(8,20,44,.83);border:1px solid ${t.color}33;border-radius:14px;padding:16px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <div style="width:8px;height:8px;border-radius:50%;background:${t.color};flex-shrink:0"></div>
+        <div style="font-size:13px;font-weight:700;color:${t.color}">${esc(t.name)}</div>
+      </div>
+      <div style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:8px">${v.e} ${esc(v.title)}</div>
+      <div style="padding:10px;background:${vbg};border:1px solid ${vc}33;border-radius:9px">
+        <div style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:4px">${rec.choiceTx}</div>
+        <div style="font-size:12px;font-weight:700;color:${vc}">${rec.verdict}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const isLast=G.theme===5;
+  return`<div class="z1 wrap" style="padding-top:18px;padding-bottom:28px">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:11px;letter-spacing:4px;color:#00D4BB;text-transform:uppercase;margin-bottom:6px">Итоги темы ${G.theme+1}</div>
+      <h2 style="font-family:Georgia,serif;font-size:22px;font-weight:700;margin-bottom:4px">${th.e} ${esc(th.title)}</h2>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">${cards}</div>
+    <div class="card" style="padding:18px;margin-bottom:16px;border-color:rgba(0,212,187,.15)">
+      <div style="font-size:11px;letter-spacing:2px;color:#00D4BB;text-transform:uppercase;margin-bottom:8px">💡 Разбор темы</div>
+      <p style="font-size:14px;color:rgba(255,255,255,.6);line-height:1.75">${esc(th.compare)}</p>
+      <div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,.3);font-style:italic">Ключевая норма: ${th.vrd.good.c}</div>
+    </div>
+    ${miniScores()}
+    <button class="btn bteal" style="width:100%;font-size:16px;padding:14px" onclick="afterSummary()">
+      ${isLast?'Перейти к финалу →':'Следующая тема →'}
+    </button>
+  </div>`;
+}
+
+// ── SCREEN: RANDOM EVENTS ─────────────────────────────────────────────────────
+function rEvents(){
+  const panels=G.teams.map((t,i)=>{
+    const ev=t.events[G.eventNum-1];
+    const out=G.curOutcomes[i];
+    const col=t.color;
+    const fxRow=[['profit','💰',out.profit||0],['rep','⭐',out.rep||0],['risk','⚖️',out.risk||0]].filter(x=>x[2]!==0).map(([k,ic,vv])=>`<span style="font-size:12px;font-weight:700;padding:2px 10px;border-radius:12px;background:${fxB(k,vv)};color:${fxC(k,vv)}">${ic} ${vv>0?'+':''}${vv}</span>`).join('');
+    return`<div style="flex:1;min-width:180px;background:rgba(8,20,44,.83);border:1px solid ${col}33;border-radius:16px;padding:16px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div style="width:8px;height:8px;border-radius:50%;background:${col};flex-shrink:0"></div><div style="font-size:13px;font-weight:700;color:${col}">${esc(t.name)}</div></div>
+      <div style="font-size:24px;text-align:center;margin-bottom:6px">${ev.e}</div>
+      <div style="font-size:13px;font-weight:700;text-align:center;margin-bottom:7px">${esc(ev.t)}</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.4);text-align:center;line-height:1.55;margin-bottom:10px">${esc(ev.tx)}</div>
+      <div style="background:rgba(255,255,255,.04);border-radius:9px;padding:10px;margin-bottom:9px"><div style="font-size:12px;color:rgba(255,255,255,.55);line-height:1.5">${esc(out.tx)}</div></div>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${fxRow||'<span style="font-size:11px;color:rgba(255,255,255,.3)">Без изменений</span>'}</div>
+    </div>`;
+  }).join('');
+  return`<div class="z1 wrap" style="padding-top:24px;padding-bottom:28px">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:11px;letter-spacing:4px;color:#F59E0B;text-transform:uppercase;margin-bottom:6px">Случайные события</div>
+      <h2 style="font-family:Georgia,serif;font-size:24px;font-weight:700;margin-bottom:4px">🎲 Событие ${G.eventNum}</h2>
+      <p style="color:rgba(255,255,255,.35);font-size:13px">Каждая команда получила своё случайное событие</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">${panels}</div>
+    <button class="btn bteal" style="width:100%;font-size:16px;padding:14px" onclick="afterEvents()">Продолжить →</button>
+  </div>`;
+}
+
+// ── SCREEN: HIDDEN EVENT ──────────────────────────────────────────────────────
+function rHidden(){
+  const aff=G.teams.filter(t=>t.fakingRating);
+  const names=aff.map(t=>`<span style="color:${t.color};font-weight:700">${esc(t.name)}</span>`).join(', ');
+  const fxRow=[['profit','💰',HIDDEN.eff.profit],['rep','⭐',HIDDEN.eff.rep],['risk','⚖️',HIDDEN.eff.risk]].map(([k,ic,vv])=>`<span style="font-size:14px;font-weight:700;padding:4px 13px;border-radius:14px;background:rgba(239,68,68,.12);color:#F87171">${ic} ${vv>0?'+':''}${vv}</span>`).join('');
+  return`<div class="screen z1"><div style="max-width:560px;width:100%"><div class="card" style="padding:30px;border-color:rgba(239,68,68,.38);box-shadow:0 0 40px rgba(239,68,68,.1)">
+    <div style="font-size:48px;text-align:center;margin-bottom:12px">${HIDDEN.e}</div>
+    <div style="font-size:11px;letter-spacing:4px;color:#EF4444;text-transform:uppercase;text-align:center;margin-bottom:7px">Скрытые последствия</div>
+    <h2 style="font-family:Georgia,serif;font-size:22px;font-weight:700;text-align:center;margin-bottom:14px;color:#FCA5A5">${esc(HIDDEN.t)}</h2>
+    <div style="background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.18);border-radius:12px;padding:15px;margin-bottom:18px">
+      <p style="font-size:14px;color:rgba(255,200,190,.72);line-height:1.8;text-align:center">${esc(HIDDEN.tx)}</p>
+    </div>
+    <div style="text-align:center;margin-bottom:18px">
+      <div style="font-size:12px;color:rgba(255,255,255,.35);margin-bottom:8px;letter-spacing:1px;text-transform:uppercase">Пострадавшие команды</div>
+      <div style="font-size:15px;margin-bottom:12px">${names}</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${fxRow}</div>
+    </div>
+    <button class="btn bteal" style="width:100%;font-size:16px;padding:14px" onclick="afterHidden()">Продолжить →</button>
+  </div></div></div>`;
+}
+
+// ── SCREEN: FINAL ─────────────────────────────────────────────────────────────
+function rFinal(){
+  const sorted=[...G.teams].sort((a,b)=>(b.profit+b.rep-b.risk)-(a.profit+a.rep-a.risk));
+  const cards=G.teams.map((t,i)=>{
+    const end=getEnding(t),col=t.color,score=t.profit+t.rep-t.risk;
+    return`<div class="card afu" style="padding:22px;border-color:${col}33;animation-delay:${i*.1}s;opacity:0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:10px;height:10px;border-radius:50%;background:${col}"></div>
+          <div style="font-size:16px;font-weight:700;color:${col}">${esc(t.name)}</div>
+        </div>
+        <div style="font-size:11px;padding:3px 12px;border-radius:20px;font-weight:700;background:${end.color}22;color:${end.color};border:1px solid ${end.color}44">${end.badge}</div>
+      </div>
+      <div style="display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap">
+        ${[['💰 Прибыль',t.profit,'#4ADE80'],['⭐ Репутация',t.rep,'#A78BFA'],['⚖️ Риск',t.risk,'#F87171']].map(([l,vv,c])=>`<div style="flex:1;min-width:72px;background:rgba(255,255,255,.04);border-radius:10px;padding:9px;text-align:center"><div style="font-size:19px;font-weight:700;color:${c}">${vv}</div><div style="font-size:10px;color:rgba(255,255,255,.3);margin-top:2px">${l}</div></div>`).join('')}
+        <div style="flex:1;min-width:72px;background:rgba(255,255,255,.04);border-radius:10px;padding:9px;text-align:center"><div style="font-size:19px;font-weight:700;color:${score>=0?'#4ADE80':'#F87171'}">${score>=0?'+':''}${score}</div><div style="font-size:10px;color:rgba(255,255,255,.3);margin-top:2px">📊 Итог</div></div>
+      </div>
+      <div style="text-align:center"><div style="font-size:26px;margin-bottom:5px">${end.emoji}</div><div style="font-size:15px;font-weight:700;color:${end.color};margin-bottom:6px">${end.title}</div><div style="font-size:13px;color:rgba(255,255,255,.48);line-height:1.7">${end.tx}</div></div>
+    </div>`;
+  }).join('');
+  return`<div class="screent z1"><div style="max-width:800px;width:100%;padding-top:12px">
+    <div class="afu" style="text-align:center;margin-bottom:26px">
+      <div style="font-size:11px;letter-spacing:5px;color:#00D4BB;text-transform:uppercase;margin-bottom:7px">Игра завершена</div>
+      <h1 style="font-family:Georgia,serif;font-size:34px;font-weight:700;margin-bottom:8px">🏁 Финальный отчёт</h1>
+      <p style="color:rgba(255,255,255,.38);font-size:14px">Ваши решения определили судьбу каждого агентства</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:22px">${cards}</div>
+    <div class="card afu d3" style="padding:22px;margin-bottom:20px;border-color:rgba(0,212,187,.12);text-align:center;opacity:0">
+      <div style="font-size:10px;letter-spacing:3px;color:#00D4BB;text-transform:uppercase;margin-bottom:8px">Вывод</div>
+      <p style="color:rgba(255,255,255,.45);font-size:13px;line-height:1.85">Манипулятивные PR-практики дают краткосрочную прибыль, но системно разрушают репутацию и накапливают риски. Этичная коммуникация устойчивее в долгосрочной перспективе.<br><em style="color:rgba(255,255,255,.28)">«Репутация зависит не только от законов, но и от этических стандартов» — п. 12.2 Кодекса АКОС</em></p>
+    </div>
+    <button class="btn bout" style="width:100%" onclick="resetG()">↺ Сыграть заново</button>
+  </div></div>`;
+}
+
+// ── MAIN RENDER ───────────────────────────────────────────────────────────────
+function R(){
+  let h='';
+  if(G.scr==='title')h=rTitle();
+  else if(G.scr==='rules')h=rRules();
+  else if(G.scr==='setup')h=rSetup();
+  else if(G.scr==='intro')h=rIntro();
+  else if(G.scr==='teamawait')h=rTeamAwait();
+  else if(G.scr==='teamplay')h=rTeamPlay();
+  else if(G.scr==='teamresult')h=rTeamResult();
+  else if(G.scr==='summary')h=rSummary();
+  else if(G.scr==='events')h=rEvents();
+  else if(G.scr==='hidden')h=rHidden();
+  else if(G.scr==='final')h=rFinal();
+  document.getElementById('root').innerHTML=h;
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────────────────
+function showCard(){G.scr='teamplay';R();startT();}
+
+function pickOpt(label){
+  if(G.choice||G.revd)return;
+  G.choice=label;R();
+}
+
+function doReveal(){
+  clearInterval(TI);G.trun=false;
+  const t=G.teams[G.curTeam],th=THEMES[G.theme];
+  if(G.choice&&G.choice!=='TO'){
+    const opts=[{l:'А',type:'bad'},{l:'Б',type:'gray'},{l:'В',type:'good'}];
+    const chosen=opts.find(o=>o.l===G.choice);
+    if(chosen){
+      const sc=th.scores[chosen.type],vrd=th.vrd[chosen.type];
+      applyFx(t,sc);
+      if(G.theme===1&&G.choice==='А')t.fakingRating=true; // theme 2 (index 1), choice А triggers hidden
+      const vi=G.vmap[G.theme][G.curTeam];
+      const v=th.variants[vi];
+      const choiceTxMap={А:v.bad,Б:v.gray,В:v.good};
+      t.themeHistory.push({type:chosen.type,choiceTx:G.choice+': '+choiceTxMap[G.choice],verdict:vrd.v,verdictCode:vrd.c});
+    }
+  } else {
+    t.themeHistory.push({type:'timeout',choiceTx:'⏱ Время вышло',verdict:'Штраф',verdictCode:'−1 💰 −2 ⭐'});
+  }
+  G.revd=true;G.scr='teamresult';R();
+}
+
+function nextTeam(){
+  if(G.curTeam<G.nT-1){
+    G.curTeam++;G.choice=null;G.revd=false;G.cardVis=false;G.timer=40;G.tmax=40;G.trun=false;
+    G.scr='teamawait';R();
+  } else {
+    G.scr='summary';R();
+  }
+}
+
+function afterSummary(){
+  const nextTheme=G.theme+1;
+  if(G.theme===1||G.theme===3){
+    // After themes 2 and 4 (index 1 and 3): random events
+    G.eventNum=G.theme===1?1:2;
+    G.curOutcomes=G.teams.map(t=>evtOut(t.events[G.eventNum-1],t));
+    G.teams.forEach((t,i)=>applyFx(t,G.curOutcomes[i]));
+    G.scr='events';R();return;
+  }
+  if(nextTheme>=6){G.scr='final';R();return;}
+  goNextTheme(nextTheme);
+}
+
+function afterEvents(){
+  if(G.eventNum===2&&G.teams.some(t=>t.fakingRating)&&!G.hiddenShown){
+    G.hiddenShown=true;
+    G.teams.filter(t=>t.fakingRating).forEach(t=>applyFx(t,HIDDEN.eff));
+    G.scr='hidden';R();return;
+  }
+  const nextTheme=G.theme+1;
+  if(nextTheme>=6){G.scr='final';R();return;}
+  goNextTheme(nextTheme);
+}
+
+function afterHidden(){
+  const nextTheme=G.theme+1;
+  if(nextTheme>=6){G.scr='final';R();return;}
+  goNextTheme(nextTheme);
+}
+
+function goNextTheme(idx){
+  G.theme=idx;G.curTeam=0;G.choice=null;G.revd=false;G.cardVis=false;G.timer=40;G.tmax=40;G.trun=false;
+  G.scr='teamawait';R();
+}
+
+function startFirstTurn(){G.scr='teamawait';R();}
+
+// ── SETUP FUNCS ───────────────────────────────────────────────────────────────
+function setNC(n){
+  const tmp=[];for(let i=0;i<G.nT;i++){const el=document.getElementById('tn'+i);if(el)tmp.push(el.value);}
+  G.nT=n;G.sN=tmp.concat(['','','']).slice(0,3);R();
+}
+
+function startG(){
+  const names=[];
+  for(let i=0;i<G.nT;i++){const el=document.getElementById('tn'+i);names.push(el&&el.value.trim()?el.value.trim():`Агентство ${i+1}`);}
+  // Build variant map: for each theme, randomly assign variant indices to teams
+  const vm=THEMES.map(()=>sfl([0,1,2]).slice(0,G.nT));
+  G.vmap=vm;
+  // Each team gets 2 different random events
+  G.teams=TC.slice(0,G.nT).map((col,i)=>{
+    const ev1=sfl([...RE_POOL])[0];
+    const ev2=sfl([...RE_POOL].filter(e=>e.id!==ev1.id))[0]||RE_POOL[0];
+    return{name:names[i],color:col,profit:5,rep:5,risk:1,fakingRating:false,events:[ev1,ev2],themeHistory:[]};
+  });
+  G.theme=0;G.curTeam=0;G.choice=null;G.revd=false;G.cardVis=false;
+  G.timer=40;G.tmax=40;G.trun=false;G.eventNum=0;G.curOutcomes=[];G.hiddenShown=false;
+  G.scr='intro';R();
+}
+
+function resetG(){
+  clearInterval(TI);
+  G={scr:'title',nT:3,sN:['','',''],teams:[],theme:0,curTeam:0,cardVis:false,choice:null,revd:false,timer:40,tmax:40,trun:false,vmap:[],eventNum:0,curOutcomes:[],hiddenShown:false};
+  R();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+R();
+</script>
+</body>
+</html>
